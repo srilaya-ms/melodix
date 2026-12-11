@@ -3,17 +3,23 @@
 
 import { useState } from "react";
 import { CalendarDays, Mail, Music2,Phone,Clock,UserRound,Inbox,} from "lucide-react";
-import type { DemoRequest } from "@/generated/prisma/client";
+
 import { useTransition } from "react";
 import { toast } from "sonner";
 import { completeDemoRequest } from "@/app/actions/admin";
+import type {
+  DemoRequest,
+  Enquiry,
+} from "@/generated/prisma/client";
 
 type AdminDashboardProps = {
   demoRequests: DemoRequest[];
+  enquiries: Enquiry[];
 };
 
 export function AdminDashboard({
   demoRequests,
+  enquiries,
 }: AdminDashboardProps) {
   const [activeTab, setActiveTab] = useState<
     "demo" | "enquiries"
@@ -227,19 +233,76 @@ function handleComplete(id: number) {
         )}
 
         {/* Enquiries */}
-        {activeTab === "enquiries" && (
-          <section className="rounded-2xl border border-white/10 bg-[#0d0d0d] px-6 py-16 text-center">
-            <Inbox className="mx-auto h-9 w-9 text-neutral-600" />
+{activeTab === "enquiries" && (
+  <section className="space-y-4">
 
-            <h2 className="mt-4 font-semibold text-white">
-              No enquiries available
-            </h2>
+    <div className="mb-6">
+      <h2 className="text-xl font-semibold text-white">
+        Website Enquiries
+      </h2>
 
-            <p className="mt-1 text-sm text-neutral-500">
-              Enquiries will appear here once the enquiry feature is implemented.
+      <p className="mt-1 text-sm text-neutral-500">
+        All enquiries submitted through the contact form.
+      </p>
+    </div>
+
+    {enquiries.length === 0 ? (
+      <div className="rounded-2xl border border-white/10 bg-[#0d0d0d] px-6 py-16 text-center">
+        <Inbox className="mx-auto h-9 w-9 text-neutral-600" />
+
+        <p className="mt-4 font-medium text-white">
+          No enquiries yet
+        </p>
+
+        <p className="mt-1 text-sm text-neutral-500">
+          New website enquiries will appear here.
+        </p>
+      </div>
+    ) : (
+      enquiries.map((enquiry) => (
+        <div
+          key={enquiry.id}
+          className="rounded-xl border border-white/10 bg-[#0d0d0d] p-5 transition-all duration-200 hover:-translate-y-1 hover:border-white/20 hover:shadow-lg hover:shadow-black/30 sm:p-6"
+        >
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h3 className="text-lg font-semibold text-white">
+                {enquiry.name}
+              </h3>
+
+              <p className="mt-1 text-xs text-neutral-500">
+                Enquiry #{enquiry.id}
+              </p>
+            </div>
+
+            <span className="text-xs text-neutral-500">
+              {enquiry.createdAt.toLocaleDateString("en-IN", {
+                day: "numeric",
+                month: "short",
+                year: "numeric",
+              })}
+            </span>
+          </div>
+
+          <div className="mt-5 flex items-center gap-3 text-sm text-neutral-300">
+            <Phone className="h-4 w-4 text-neutral-500" />
+            {enquiry.phone}
+          </div>
+
+          <div className="mt-4 rounded-lg border border-white/5 bg-black/50 p-4">
+            <p className="text-xs text-neutral-500">
+              Enquiry Details
             </p>
-          </section>
-        )}
+
+            <p className="mt-2 whitespace-pre-wrap text-sm text-neutral-300">
+              {enquiry.enquiry}
+            </p>
+          </div>
+        </div>
+      ))
+    )}
+  </section>
+)}
 
       </div>
     </main>

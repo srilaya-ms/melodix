@@ -16,7 +16,12 @@ const demoRequests = await prisma.demoRequest.findMany({
     createdAt: "desc",
   },
 });
+const enquiries = await prisma.enquiry.findMany({
+    orderBy: {
+      createdAt: "desc",
+    },
+  });
 
 
-  return <AdminDashboard demoRequests={demoRequests} />;
+  return <AdminDashboard demoRequests={demoRequests} enquiries={enquiries} />;
 }
